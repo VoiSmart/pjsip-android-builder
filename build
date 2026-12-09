@@ -42,8 +42,12 @@ function setConfigSite {
     echo "Creating config site file for Android ..."
     echo "#define PJ_CONFIG_ANDROID 1" > "$CONFIG_SITE_PATH"
     echo "#define PJMEDIA_HAS_G7221_CODEC 1" >> "$CONFIG_SITE_PATH"
-    echo "#define PJMEDIA_AUDIO_DEV_HAS_ANDROID_JNI 0" >> "$CONFIG_SITE_PATH"
-    echo "#define PJMEDIA_AUDIO_DEV_HAS_OPENSL 1" >> "$CONFIG_SITE_PATH"
+    # Android JNI (AudioRecord/AudioTrack) is the audio backend actually used so far:
+    # up to pjsip 2.16 config_site_sample.h unconditionally overrode these values with
+    # OPENSL 0 / ANDROID_JNI 1. Since 2.18 OPENSL is guarded by #ifndef, so enabling it
+    # here would make OpenSL ES the default audio device (it is registered first).
+    echo "#define PJMEDIA_AUDIO_DEV_HAS_ANDROID_JNI 1" >> "$CONFIG_SITE_PATH"
+    echo "#define PJMEDIA_AUDIO_DEV_HAS_OPENSL 0" >> "$CONFIG_SITE_PATH"
     echo "#define PJSIP_AUTH_AUTO_SEND_NEXT 0" >> "$CONFIG_SITE_PATH"
     
     # Check the README in patches README.md for more info
