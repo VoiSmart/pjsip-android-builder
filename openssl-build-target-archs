@@ -125,12 +125,13 @@ do
     echo "  CC=$CC"
 
     # Create Makefile
-    ./Configure $ARCHITECTURE -D__ANDROID_API__="$ANDROID_API" >> "${LOG_PATH}/${arch}.log" 2>&1
+    # PJSIP links only the static libraries: skip shared libs, tests and docs
+    ./Configure $ARCHITECTURE no-shared no-tests no-docs -D__ANDROID_API__="$ANDROID_API" >> "${LOG_PATH}/${arch}.log" 2>&1
 
     # Build Openssl
+    # The sources are a fresh copy for each arch, so no "make clean" is needed
     echo "Building OpenSSL Library for Android arch $arch"
-    make clean >> "${LOG_PATH}/${arch}.log" 2>&1
-    make -j$(nproc) >> "${LOG_PATH}/${arch}.log" 2>&1
+    make -j$(nproc) build_libs >> "${LOG_PATH}/${arch}.log" 2>&1
 
     # Output folders
     mkdir -p "$OPENSSL_OUTPUT_PATH/lib"
