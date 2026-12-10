@@ -2,6 +2,23 @@
 
 . config.conf
 
+# Verify the SHA-256 of a downloaded file against the value set in config.conf
+function verifySha256 {
+    file=$1
+    expected=$2
+    if [ -z "$expected" ]
+    then
+        echo "WARNING: no SHA-256 configured for $file, skipping the integrity check"
+        return 0
+    fi
+    echo "Verifying SHA-256 of $file ..."
+    if ! echo "$expected  $file" | sha256sum -c -
+    then
+        echo "SHA-256 mismatch for $file: if you changed the version, update its *_SHA256 in config.conf"
+        exit 1
+    fi
+}
+
 # Check if script is run with sudo privileges
 HAS_PRIVILEGES=$(id -u)
 if [ $HAS_PRIVILEGES -ne 0 ]
@@ -45,6 +62,7 @@ then
 
     cd $DOWNLOAD_DIR
     curl -L -# -o ndk.zip "$NDK_DOWNLOAD_URL" 2>&1
+    verifySha256 ndk.zip "$NDK_SHA256"
     rm -rf "$NDK_DIR_NAME"
     echo ""
     echo "Android NDK downloaded!"
@@ -65,6 +83,7 @@ then
     echo "Downloading Android CMD Line Tools version ${CMD_TOOLS_VERSION} ..."
     cd $DOWNLOAD_DIR
     curl -L -# -o $CMD_ZIP_FILE $CMD_TOOLS_DOWNLOAD_URL 2>&1
+    verifySha256 "$CMD_ZIP_FILE" "$CMD_TOOLS_SHA256"
     echo ""
     echo "Android CMD Tools downloaded!"
     echo "Extracting Android CMD Tools ..."
@@ -184,6 +203,7 @@ then
     echo ""
     cd $DOWNLOAD_DIR
     curl -L -# -o swig.tar.gz "$SWIG_DOWNLOAD_URL" 2>&1
+    verifySha256 swig.tar.gz "$SWIG_SHA256"
     rm -rf "$SWIG_DIR_NAME"
     echo "SWIG downloaded!"
     echo "Extracting SWIG ..."
@@ -208,6 +228,7 @@ then
 
     cd $DOWNLOAD_DIR
     curl -L -# -o openssl.tar.gz "$OPENSSL_DOWNLOAD_URL" 2>&1
+    verifySha256 openssl.tar.gz "$OPENSSL_SHA256"
     rm -rf "$OPENSSL_DIR_NAME"
     echo "OpenSSL downloaded!"
     echo "Extracting OpenSSL ..."
@@ -223,6 +244,7 @@ then
     echo ""
     cd $DOWNLOAD_DIR
     curl -L -# -o openh264.tar.gz "$OPENH264_DOWNLOAD_URL" 2>&1
+    verifySha256 openh264.tar.gz "$OPENH264_SHA256"
     rm -rf "${OPENH264_DIR_NAME}"
     echo "OpenH264 downloaded!"
     echo "Extracting OpenH264 ..."
@@ -244,6 +266,7 @@ then
     echo ""
     cd "$DOWNLOAD_DIR"
     curl -L -# -o opus.tar.gz "$OPUS_DOWNLOAD_URL" 2>&1
+    verifySha256 opus.tar.gz "$OPUS_SHA256"
     rm -rf "${OPUS_DIR_NAME}"
     echo "Opus downloaded!"
     echo "Extracting Opus ..."
