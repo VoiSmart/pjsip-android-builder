@@ -160,13 +160,13 @@ function buildPjSip {
 
     APP_PLATFORM=android-${TARGET_ANDROID_API} TARGET_ABI=$arch ./configure-android "${args[@]}" >> "${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
 
+    # The sources are a fresh copy for each arch, so no "make clean" is needed
     make dep >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
-    make clean >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
-    make >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
+    make -j"$(nproc)" >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
 
     echo "Compile PJSUA for arch $arch ..."
     cd "${PJSUA_BASE_DIR}"
-    make >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
+    make -j"$(nproc)" >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
 
     echo "Copying PJSUA .so library to final build directory ..."
     mkdir -p "${FINAL_BUILD_LIB}/${arch}"
