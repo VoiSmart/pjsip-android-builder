@@ -51,7 +51,7 @@ then
     echo ""
     echo "Extracting Android NDK ..."
     echo ""
-    unzip -o ndk.zip -d ndk
+    unzip -q -o ndk.zip -d ndk
     mv ndk/$NDK_DIR_NAME .
     rm -rf ndk
     rm -rf ndk.zip
@@ -69,7 +69,7 @@ then
     echo "Android CMD Tools downloaded!"
     echo "Extracting Android CMD Tools ..."
     rm -rf $SDK_DIR_NAME
-    unzip -d $SDK_DIR_NAME $CMD_ZIP_FILE
+    unzip -q -d $SDK_DIR_NAME $CMD_ZIP_FILE
 
     # Remove zip file
     rm -rf $CMD_ZIP_FILE
