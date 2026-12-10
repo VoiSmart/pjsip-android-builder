@@ -115,7 +115,7 @@ then
     cd $DOWNLOAD_DIR
     rm -rf "$PJSIP_DIR_NAME"
     mkdir -p "$PJSIP_DIR_NAME"
-    git clone -b $PJSIP_VERSION $PJSIP_REPO_URL $PJSIP_DIR_NAME
+    git clone --depth 1 -b $PJSIP_VERSION $PJSIP_REPO_URL $PJSIP_DIR_NAME
     echo "PJSIP repo cloned!"
 
     PATCH_DIR=$BASEDIR/patches
@@ -260,7 +260,7 @@ then
     cd "$DOWNLOAD_DIR"
     rm -rf "${BCG729_DIR_NAME}"
     mkdir $BCG729_DIR_NAME
-    git clone -b $BCG729_VERSION $BCG729_DOWNLOAD_URL $BCG729_DIR_NAME
+    git clone --depth 1 -b $BCG729_VERSION $BCG729_DOWNLOAD_URL $BCG729_DIR_NAME
     echo "bcg729 downloaded!"
     cd ${BASEDIR}
     ./bcg729-build || true
