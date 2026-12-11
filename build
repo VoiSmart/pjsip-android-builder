@@ -268,6 +268,10 @@ done
 # Copy PjSua Java Bindings into final build output directory
 copyPjSuaJava
 
+# Verify the generated libraries and Java bindings
+cd "$BASEDIR"
+./verify-output
+
 # Delete the tools directory
 clearToolsDirectory
 
