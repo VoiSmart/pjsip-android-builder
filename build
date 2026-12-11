@@ -114,6 +114,43 @@ function setConfigSite {
     echo "#include <pj/config_site_sample.h>" >> "$CONFIG_SITE_PATH"
 }
 
+# configure silently disables a library it cannot find or use:
+# stop the build if an enabled library has not been detected
+function checkConfigureResult {
+    arch=$1
+    missing=()
+
+    if [ "${ENABLE_OPENSSL}" == "1" ] && \
+       ! grep -qE "^#define PJ_HAS_SSL_SOCK 1" pjlib/include/pj/compat/os_auto.h
+    then
+        missing+=("OpenSSL")
+    fi
+
+    if [ "${ENABLE_OPENH264}" == "1" ] && \
+       ! grep -q "PJMEDIA_HAS_OPENH264_CODEC=1" build.mak
+    then
+        missing+=("OpenH264")
+    fi
+
+    if [ "${ENABLE_OPUS}" == "1" ] && \
+       ! grep -qE "^#define PJMEDIA_HAS_OPUS_CODEC 1" pjmedia/include/pjmedia-codec/config_auto.h
+    then
+        missing+=("Opus")
+    fi
+
+    if [ "${ENABLE_BCG729}" == "1" ] && \
+       ! grep -qE "^#define PJMEDIA_HAS_BCG729 1" pjmedia/include/pjmedia-codec/config_auto.h
+    then
+        missing+=("bcg729")
+    fi
+
+    if [ ${#missing[@]} -gt 0 ]
+    then
+        echo "ERROR: configure did not detect ${missing[*]} for arch $arch, check ${FINAL_BUILD_LOGS}/${arch}.log"
+        exit 1
+    fi
+}
+
 function buildPjSip {
     arch=$1
     echo ""
@@ -159,6 +196,7 @@ function buildPjSip {
     fi
 
     APP_PLATFORM=android-${TARGET_ANDROID_API} TARGET_ABI=$arch ./configure-android "${args[@]}" >> "${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
+    checkConfigureResult $arch
 
     # The sources are a fresh copy for each arch, so no "make clean" is needed
     make dep >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
