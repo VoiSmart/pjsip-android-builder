@@ -108,7 +108,7 @@ do
     # Add final architecture dependent info
     finalizeArgs $arch
 
-    make ${ARGS} >> "${LOG_PATH}/${arch}.log" 2>&1
+    make -j"${MAKE_JOBS:-1}" ${ARGS} >> "${LOG_PATH}/${arch}.log" 2>&1
     mkdir -p ${LIB_PATH}/${arch}
     make ${ARGS} install >> "${LOG_PATH}/${arch}.log" 2>&1
 done
