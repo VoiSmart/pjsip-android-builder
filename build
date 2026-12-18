@@ -200,11 +200,11 @@ function buildPjSip {
 
     # The sources are a fresh copy for each arch, so no "make clean" is needed
     make dep >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
-    make -j"${MAKE_JOBS:-1}" >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
+    make -j"${PJSIP_MAKE_JOBS:-1}" >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
 
     echo "Compile PJSUA for arch $arch ..."
     cd "${PJSUA_BASE_DIR}"
-    make -j"${MAKE_JOBS:-1}" >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
+    make -j"${PJSIP_MAKE_JOBS:-1}" >>"${FINAL_BUILD_LOGS}/${arch}.log" 2>&1
 
     echo "Copying PJSUA .so library to final build directory ..."
     mkdir -p "${FINAL_BUILD_LIB}/${arch}"

@@ -131,7 +131,7 @@ do
     # Build Openssl
     # The sources are a fresh copy for each arch, so no "make clean" is needed
     echo "Building OpenSSL Library for Android arch $arch"
-    make -j"${MAKE_JOBS:-1}" build_libs >> "${LOG_PATH}/${arch}.log" 2>&1
+    make -j"${DEPS_MAKE_JOBS:-1}" build_libs >> "${LOG_PATH}/${arch}.log" 2>&1
 
     # Output folders
     mkdir -p "$OPENSSL_OUTPUT_PATH/lib"

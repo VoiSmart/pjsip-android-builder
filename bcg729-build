@@ -36,7 +36,7 @@ for arch in "${TARGET_ARCHS[@]}"
 do
     echo "Building bcg729 for $arch ..."
     cd $BCG729_PATH
-    $NDK_PATH/build/ndk-build -j"${MAKE_JOBS:-1}" APP_PLATFORM=android-${TARGET_ANDROID_API} APP_ABI=$arch NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk >> "${LOG_PATH}/$arch.log" 2>&1
+    $NDK_PATH/build/ndk-build -j"${DEPS_MAKE_JOBS:-1}" APP_PLATFORM=android-${TARGET_ANDROID_API} APP_ABI=$arch NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk >> "${LOG_PATH}/$arch.log" 2>&1
 
     echo "Copying bcg729 files for target arch $arch ..."
     cp -r $LIB_BUILD_PATH/$arch* $LIB_PATH

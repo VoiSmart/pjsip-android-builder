@@ -213,7 +213,7 @@ then
     echo "Configuring SWIG ..."
     ./configure >> "$SWIG_BUILD_OUT_PATH/swig.log" 2>&1
     echo "Compiling SWIG ..."
-    make -j"${MAKE_JOBS:-1}" >> "$SWIG_BUILD_OUT_PATH/swig.log" 2>&1
+    make -j"${DEPS_MAKE_JOBS:-1}" >> "$SWIG_BUILD_OUT_PATH/swig.log" 2>&1
     echo "Installing SWIG ..."
     make install >> "$SWIG_BUILD_OUT_PATH/swig.log" 2>&1
     cd ..
