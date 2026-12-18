@@ -1,5 +1,51 @@
 # Change Log
 
+## Version 3.2.0 (2026-12-18)
+
+What's new in this release
+
+* PJSIP bumped to `2.18`
+* SWIG bumped to `4.5.1`
+* OpenSSL bumped to `3.5.10`
+* bcg729 bumped to `1.1.2`
+* Audio backend: `config_site.h` now explicitly enables Android JNI and disables OpenSL ES.
+  Up to PJSIP 2.16 `config_site_sample.h` silently forced JNI anyway; since 2.18 the
+  OpenSL value is honored and, with the previous settings, OpenSL ES would have become
+  the default audio device. The effective backend (JNI) is unchanged.
+* `FIX_MISSING_CONTACT_HEADER` must stay disabled: the patch does not apply to PJSIP >= 2.17
+  (the fix is upstream since 2.15)
+
+**Build system improvements** (a full build now takes about half the time):
+
+* Every build uses parallel make: new `DEPS_MAKE_JOBS` setting for SWIG, OpenSSL, OpenH264,
+  Opus and bcg729 (default: all the CPUs) and `PJSIP_MAKE_JOBS` for PJSIP and the pjsua2
+  bindings (default `3`, the value used by the PJSIP CI)
+* OpenSSL: only the static libraries are built (`no-shared no-tests no-docs`, `build_libs`)
+* PJSIP and bcg729 are shallow cloned, the NDK and command line tools are extracted quietly
+* The SHA-256 of every downloaded archive is verified against the new `*_SHA256` settings
+  in `config.conf`: update them when you change a version (an empty value skips the check)
+* SWIG is downloaded over HTTPS
+* `prepare-build-system` stops when the OpenH264, Opus or bcg729 build fails
+* `build` stops when configure does not detect an enabled library (OpenSSL, OpenH264,
+  Opus, bcg729), instead of silently building without it
+* New `verify-output` script, run at the end of `build`: checks the 16KB page alignment,
+  the exported symbols, the audio backend, the linked libraries and the patched Java APIs
+
+**Behavior changes inherited from PJSIP 2.17/2.18** (check them in the app):
+
+* SWIG/Java: exceptions thrown inside Java callbacks (directors) are now caught and logged
+  by the native layer instead of crashing the app; C++ exceptions surface as `RuntimeException`
+* `libpjsua2.so` now exports only the JNI symbols (`pjsua2jni.map`)
+* INVITE transaction termination is delayed to allow 200 OK retransmissions (pjproject #4765)
+* DTLS-SRTP now uses an EC key (pjproject #5194)
+* An account unregistered by the app is no longer automatically re-registered (pjproject #5362)
+* Many security fixes, see the upstream release notes for 2.17 and 2.18
+
+* **Issues fixed**:
+  * #66
+  * #67
+  * #68
+
 ## Version 3.1.0 (2026-07-07)
 
 * Add patch to add `pjsua_call_xfer_replaces_contact()` and the pjsua2

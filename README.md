@@ -7,21 +7,22 @@ Easily build PJSIP with: OpenSSL, OpenH264, Opus and G.729 (without Intel IPP) f
 I needed an easily replicable build system to build PJSIP <http://www.pjsip.org/> native library with NDK for Android. So, I created an Ubuntu docker container (22.04) and wrote some scripts to download, install all the requirements needed to make it a complete build environment and some automated build scripts.
 If you want to contribute, your help is really appreciated :)
 
-## Support PJSIP 2.16+
+## Support PJSIP 2.18+
 
 Using Android API `24`.
 Default versions included:
 
 - Android Cmd Tools: `14742923`
 - Android NKD: `r27d`
-- OpenSSL: `3.5.5`
+- OpenSSL: `3.5.10`
 - OpenH264: `2.6.0`
 - Opus: `1.6.1`
-- bcg729: `1.1.1`
-- Swig: `4.4.1`
+- bcg729: `1.1.2`
+- Swig: `4.5.1`
 
 ## Legacy support
 
+- Checkout tag `3.1.0` to build PJSIP `2.16` (the `FIX_MISSING_CONTACT_HEADER` patch does not apply to PJSIP >= 2.17).
 - Checkout tag `2.7.0` to build older pjsip (or other libs) versions (PJSIP up to `2.12.1`, I haven't tested other versions).
 - Checkout tag `2.2.0` to build older pjsip (or other libs) versions (PJSIP < 2.9).
 
@@ -43,12 +44,16 @@ docker run -it --name pjsip-builder -v /path/to/host/repo:/home ubuntu:22.04 bas
 
 Starting with Android API 35, apps must support both 4KB and 16KB page sizes. This builder includes support for 16KB page sizes:
 
-- Set `ENABLE_16KB_PAGE_SIZE=1` in `config.conf` to enable 16KB page size support
-- This adds the `-Wl,-z,max-page-size=16384` linker flag to all compiled libraries
+- With NDK r27d (default) the PJSIP libraries are already 16KB page aligned, no extra flag is needed
+- Set `ENABLE_16KB_PAGE_SIZE=1` in `config.conf` to add the `-Wl,-z,max-page-size=16384` linker flag to OpenH264 (64-bit archs only), which uses its own build system
 - Compatible with all existing API levels (no need to change `TARGET_ANDROID_API`)
-- Ensures your PJSIP libraries will work on devices with 16KB page sizes
+- The alignment of the 64-bit libraries is checked by `verify-output` at the end of the build
 
-**Note:** currently with PJSIP 2.16 and NDK r27d (default) there is no need to change the linker flags.
+Only the 64-bit archs (`arm64-v8a`, `x86_64`) need 16KB alignment; the 32-bit ones stay at 4KB.
+
+#### Downloads integrity
+
+Every downloaded archive is checked against its `*_SHA256` value in `config.conf`. If you change a version (also in `config.local.conf`), update its checksum too, or leave it empty to skip the check.
 
 ### Prepare Environment
 
@@ -69,6 +74,12 @@ pjsip-output-build
 ```
 
 If something goes wrong during the compilation of a particular target architecture, the main script will be terminated and you can see the full log in `./pjsip-output-build/logs/<arch>.log`. So for example if there's an error for **x86**, you can see the full log in `./pjsip-output-build/logs/x86.log`
+
+The build also stops if configure does not detect one of the enabled libraries (OpenSSL, OpenH264, Opus, bcg729).
+
+At the end of the build the `verify-output` script checks the generated output: 16KB page alignment of the 64-bit libraries, JNI-only exported symbols, Android JNI audio backend, linked libraries and codecs, and the Java APIs added by the enabled patches. It can also be run on its own with `./verify-output`.
+
+The number of parallel make jobs is set in `config.conf` by `DEPS_MAKE_JOBS` for SWIG and the libraries (default: all the CPUs available, `$(nproc)`) and by `PJSIP_MAKE_JOBS` for PJSIP and the pjsua2 bindings (default `3`).
 
 ### x86 Relocation
 
